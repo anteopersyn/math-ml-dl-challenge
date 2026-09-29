@@ -1,0 +1,31 @@
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Données volumineuses / modèles
+*.csv
+*.parquet
+*.h5
+*.pt
+*.pth
+*.ckpt
+data/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Hors challenge (TP du cours, non versionnes)
+practical*.ipynb

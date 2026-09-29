@@ -29,3 +29,8 @@ Thumbs.db
 
 # Hors challenge (TP du cours, non versionnes)
 practical*.ipynb
+
+# Fichiers et dossiers cachés (dotfiles), sauf la config git
+.*
+!.gitignore
+!.gitattributes

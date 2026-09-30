@@ -19,7 +19,9 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
-data/
+**/data/*
+# posters du challenge versionnes pour l'equipe (regeneres par Challenge/download_posters.py)
+!**/data/posters/
 
 # IDE / OS
 .vscode/

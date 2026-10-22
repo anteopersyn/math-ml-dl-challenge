@@ -29,7 +29,8 @@ Cible : `log10(1 + revenue)` avec perte quadratique = exactement la MSLE log10 d
 | output_9 | output_8 + `ridge_clip` (ridge sur embedding CLIP ViT-B/32 de l'affiche, empilé out-of-fold) — abandonné, code supprimé | 0.6907 | 0.99 |
 | output_10 | output_8 sans `title_len`, `summary_words`, `lang_en`, `us_only` (feats.py nettoyé) | quick_cv 0.6927 vs 0.6933 | 0.9909 |
 | **output_13** | blend v3 : CatBoost (notoriété + équipe + Kaggle) 0.50, hurdle 0.24, autres | 0.6596 * | **0.9537** |
-| **output_22** | **modèle v3 seul : hurdle (classifieur junk enrichi) + 3 graines d'encodage** | **0.6426** * | non soumis |
+| **output_22** | **modèle v3 seul : hurdle (classifieur junk enrichi) + 3 graines d'encodage** | **0.6426** * | **0.9301** |
+| output_23 | même modèle, régresseur moins profond (profondeur 4, border_count 40, l2 30), issu de la recherche locale — non versionné | 0.6407 * | 0.9340 |
 
 \* CV découpée par films (voir « Méthode » plus bas). Les outputs 11-12 et 14-21 sont des étapes intermédiaires non versionnées.
 
@@ -55,13 +56,14 @@ Meilleur modèle actuel (output_22, CV 0.6426). Prédiction en log10 = `p × niv
 - Les blends sont choisis en CV découpée par films. L'ancienne CV « une répétition contre les deux autres » était optimiste d'environ 0.006 (les mêmes films sont dans toutes les répétitions).
 - Train et test ont la même distribution de variables (AUC adversariale 0.503) ; l'écart CV / site vient des labels du test du site, plus dispersés (variance 2.2 contre 1.6), et du bruit sur 500 films (± 0.03 entre deux modèles).
 
-**Testé sans gain** : texte (TF-IDF par champ, LSA, embeddings bge / potion), graphes d'acteurs, SVD / kNN des entités, inflation, dates, fenêtres de sortie, suites, budget prédit, catégories natives CatBoost, LightGBM / XGBoost / SVR / RealMLP / TabICL, pondération train / test, hurdle à 3 composantes, empilement de niveau 2, correction EM du taux de junk sur le test (aucun décalage détecté), sous-pondérations, sélection de variables, bagging, pseudo-étiquetage.
+**Testé sans gain** : texte (TF-IDF par champ, LSA, embeddings bge / potion), graphes d'acteurs, SVD / kNN des entités, inflation, dates, fenêtres de sortie, suites, budget prédit, catégories natives CatBoost, LightGBM / XGBoost / SVR / RealMLP / TabICL, pondération train / test, hurdle à 3 composantes, empilement de niveau 2, correction EM du taux de junk sur le test (aucun décalage détecté), sous-pondérations, sélection de variables, bagging, pseudo-étiquetage, contraintes de monotonie budget / popularité (0.6555 vs 0.6442), texte natif CatBoost (0.649 à 0.671). Recherche locale (150 configs) arrêtée sur un plateau : gains ≈ 0.001, sous le bruit du site.
 
 ## Constats
 - ~35 % de l'erreur vient de quelques dizaines de films au revenu quasi nul ; le hurdle est la partie qui a le plus fait progresser le modèle.
 - Budget entre 1 et 999 = souvent exprimé en millions, revenu aussi -> feature `budget_tiny`.
-- Les configs top sont équivalentes (écarts < bruit) : ne pas choisir d'après le score du site.
+- Les configs top sont équivalentes (écarts < bruit) : ne pas choisir d'après le score du site (output_23 meilleur en CV, moins bon sur le site).
+- Aucun recalage sur le site (moyenne / variance du test, mélange pondéré par les scores) : ce serait apprendre sur les labels du test.
 
 ## Prochaines étapes
 1. Script autonome `final_v3.py` reproduisant output_22, puis notebook livrable.
-2. Soumettre output_22 (ou le résultat de la recherche en cours) sur le site.
+2. Préparer les slides (exploration, variables, hurdle, validation).

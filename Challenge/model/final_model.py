@@ -45,25 +45,26 @@ def ensemble_predict(Ftr, y_tr, Fev, seed, n_jobs=8):
     return np.mean(ps, axis=0)
 
 
-if "--skip-cv" not in sys.argv:
-    scores = []
-    for rep in range(3):
-        oof = np.zeros(len(y))
-        for tr, va in KFold(5, shuffle=True, random_state=rep).split(F):
-            Ftr, Fva = build(F.iloc[tr], {k: L[k].iloc[tr] for k in KEYS}, TXT.iloc[tr], y[tr],
-                             F.iloc[va], {k: L[k].iloc[va] for k in KEYS}, TXT.iloc[va], rep)
-            oof[va] = ensemble_predict(Ftr, y[tr], Fva, rep)
-        scores.append(np.mean((oof.clip(0) - y) ** 2))
-        print(f"rep {rep}: {scores[-1]:.4f}", flush=True)
-    print(f"CV ensemble5 + ridge_text: {np.mean(scores):.4f} +/- {np.std(scores):.4f}", flush=True)
+if __name__ == "__main__":
+    if "--skip-cv" not in sys.argv:
+        scores = []
+        for rep in range(3):
+            oof = np.zeros(len(y))
+            for tr, va in KFold(5, shuffle=True, random_state=rep).split(F):
+                Ftr, Fva = build(F.iloc[tr], {k: L[k].iloc[tr] for k in KEYS}, TXT.iloc[tr], y[tr],
+                                 F.iloc[va], {k: L[k].iloc[va] for k in KEYS}, TXT.iloc[va], rep)
+                oof[va] = ensemble_predict(Ftr, y[tr], Fva, rep)
+            scores.append(np.mean((oof.clip(0) - y) ** 2))
+            print(f"rep {rep}: {scores[-1]:.4f}", flush=True)
+        print(f"CV ensemble5 + ridge_text: {np.mean(scores):.4f} +/- {np.std(scores):.4f}", flush=True)
 
-# modèle final : tout le train, moyenne sur 3 graines
-preds = []
-for seed in range(3):
-    Ftr, Fte = build(F, L, TXT, y, Ft, Lt, TXTt, seed)
-    preds.append(ensemble_predict(Ftr, y, Fte, seed))
-logp = np.clip(np.mean(preds, axis=0), 0, None)
-rev = np.round(10 ** logp.astype(np.float64) - 1, -1).astype(np.int64)
-out = sys.argv[1]
-open(out, "w").write(", ".join(str(v) for v in rev))
-print("written", out, len(rev), flush=True)
+    # modèle final : tout le train, moyenne sur 3 graines
+    preds = []
+    for seed in range(3):
+        Ftr, Fte = build(F, L, TXT, y, Ft, Lt, TXTt, seed)
+        preds.append(ensemble_predict(Ftr, y, Fte, seed))
+    logp = np.clip(np.mean(preds, axis=0), 0, None)
+    rev = np.round(10 ** logp.astype(np.float64) - 1, -1).astype(np.int64)
+    out = sys.argv[1]
+    open(out, "w").write(", ".join(str(v) for v in rev))
+    print("written", out, len(rev), flush=True)

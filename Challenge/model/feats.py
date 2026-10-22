@@ -73,13 +73,9 @@ def base_features(df):
     f["pop_x_budget"] = f["pop_log"] + f["budget_log"].fillna(5)
     f["has_collection"] = df["collection"].notna().astype(int)
     f["has_webpage"] = df["webpage"].notna().astype(int)
-    f["lang_en"] = (df["language"] == "en").astype(int)
-    f["title_len"] = df["title"].str.len()
-    f["summary_words"] = df["summary"].fillna("").str.split().apply(len)
     for k in ["genre", "company", "country", "cast", "keywords", "director", "producer", "writer"]:
         f[f"n_{k}"] = L[k].apply(len)
     f["n_crew"] = L["crew_all"].apply(len)
-    f["us_only"] = L["country"].apply(lambda l: int(l == ["US"]))
     f["has_us"] = L["country"].apply(lambda l: int("US" in l))
     jobs = L["crew_all"].apply(lambda l: {p["job"] for p in l})
     for j in ["Visual Effects Supervisor", "Stunt Coordinator", "Casting", "Editor", "Novel", "Original Music Composer"]:

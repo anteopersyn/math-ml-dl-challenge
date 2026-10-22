@@ -19,7 +19,7 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
-# data/ entier ignoré, posters compris (regénérables avec Challenge/download_posters.py)
+# data/ entier ignoré, posters compris
 **/data/*
 
 # IDE / OS
@@ -30,3 +30,13 @@ Thumbs.db
 
 # Hors challenge (TP du cours, non versionnes)
 practical*.ipynb
+
+# Challenge : travail exploratoire et sorties intermédiaires (gardés en local)
+Challenge/model/alt/
+Challenge/model/v3/
+Challenge/model/test_*.py
+Challenge/model/quick_cv.py
+Challenge/model/importance.py
+Challenge/output/output_1[1-2].txt
+Challenge/output/output_1[4-9].txt
+Challenge/output/output_2[013-9].txt

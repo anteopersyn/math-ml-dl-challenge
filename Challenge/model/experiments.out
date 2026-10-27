@@ -1,4 +1,0 @@
-single 0.6982785453533836 ensemble5 0.6950345880751277
-svd (np.float64(0.6967), np.float64(0.006))
-ridge_text (np.float64(0.6947), np.float64(0.0081))
-more_te (np.float64(0.6978), np.float64(0.0077))

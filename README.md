@@ -1,16 +1,77 @@
 ﻿# math-ml-dl-challenge
 
-Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE, M2).
+Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE, M2) : prédire le revenu de
+500 films. Score = MSLE en log10 sur le [site du challenge](https://edouardpauwels.fr/MLM2DSSS/MLchallenge).
 
 ## Contenu
 
-- `Challenge/challenge.ipynb` : notebook du challenge
+| Fichier | Rôle |
+|---|---|
+| `Challenge/exploration_data.ipynb` | Exploration des données (un graphique par variable) |
+| `Challenge/src/features.py` | Chargement des données et construction des variables |
+| `Challenge/src/model.py` | Modèle final : CV + entraînement complet + fichier de prédictions |
+| `Challenge/output/output_22.txt` | Soumission retenue (site : **0.9301**) |
+| `Challenge/challenge.ipynb` | Notebook d'exemple fourni par le prof |
 
-## Installation
+## Lancer
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate   # Windows
-pip install jupyter numpy pandas matplotlib scikit-learn torch
-jupyter notebook
+.venv\Scripts\activate          # Windows
+pip install -r requirements.txt
+cd Challenge/src
+python model.py                 # CV (~0.6426) puis ../output/predictions.txt, ~20 min sur 8 cœurs
+python model.py --skip-cv       # prédictions seulement
 ```
+
+Les CSV sont lus dans `Challenge/data/` s'ils y sont, sinon téléchargés depuis le site du prof.
+Le script redonne la CV de output_22 (0.6426) et ses prédictions à 0,03 % près : output_22 était passé par un
+script de blend qui l'a multiplié (en log) par un poids de 0,99998.
+
+## Modèle
+
+Cible `y = log10(1 + revenu)` avec perte quadratique, soit exactement la métrique du site.
+
+**Hurdle** : `prédiction = p × niveau_junk + (1 − p) × régresseur`
+- « junk » = revenu < 1 000 $ (27 films du train, mais ~35 % de l'erreur d'un modèle classique) ;
+- `p` = P(junk) = 0,45 × CatBoostClassifier (profondeur 3) + 0,55 × régression logistique sur le taux de junk
+  des entités du film (réalisateur, acteurs, producteurs, société, pays, langue, ...) et 7 variables
+  (budget nul / minuscule, popularité, année, tailles d'équipe, de casting, nombre de mots-clés) ;
+- `niveau_junk` = ridge sur budget minuscule / nul, popularité, année, ajustée sur les films junk ;
+- régresseur = moyenne de 3 CatBoostRegressor (1 500 itérations, profondeur 5, l2 40) entraînés sur les films non junk.
+
+Les encodages cible varient avec la graine : chaque prédiction est moyennée sur 3 graines (CV) ou 9 (test).
+
+## Variables
+
+**Sans cible** (calculées sur train + test) :
+- budget et popularité en log10, `budget_zero`, `budget_tiny` (budget < 1 000, souvent exprimé en millions) ;
+- date : année (dates du siècle corrigées, dont 2 films antérieurs à 1920), mois, jour de la semaine, jour de l'année ;
+- `budget_per_year`, `pop_x_budget`, indicateurs collection / site web / pays US ;
+- tailles : nombre de genres, sociétés, pays, acteurs, mots-clés, réalisateurs, producteurs, scénaristes, membres d'équipe ;
+- présence de 6 métiers (effets visuels, cascades, casting, montage, roman, compositeur) et 19 indicateurs de genre ;
+- rang (percentile) de la popularité et du budget parmi les films de la même année ;
+- nombre de personnes pour les 15 métiers les plus fréquents ;
+- nombre d'autres films du réalisateur, des producteurs, scénaristes, compositeur et chef opérateur.
+
+**Avec cible** (recalculées dans chaque fold, hors-fold sur l'entraînement, donc sans fuite) :
+- revenu moyen lissé de la société de production et de la langue ;
+- ridge TF-IDF sur mots-clés + résumé + genres, empilée hors-fold ;
+- notoriété : résidu moyen (revenu non expliqué par budget / popularité / année) des films de chaque personne,
+  pour 9 rôles (3 et 5 premiers acteurs, réalisateur, scénaristes, producteurs, compositeur, chef op., mots-clés, saga).
+
+## Validation et résultats
+
+CV 5 folds × 3 répétitions sur le train. Tous les choix de modèle sont faits sur cette CV, jamais sur le site.
+
+| Modèle | CV | Site |
+|---|---|---|
+| XGBoost, moyenne de 5 configs + ridge texte | 0.6927 | 0.9804 |
+| CatBoost seul, mêmes variables que le modèle final | 0.6560 | — |
+| **Hurdle (modèle final, output_22)** | **0.6426** | **0.9301** |
+
+L'écart CV / site vient du test du site, plus dispersé que le train (variance de y 2,2 contre 1,6). Les variables
+ont la même distribution dans les deux échantillons (AUC adversariale 0,50). Sur 500 films, le bruit du site est d'environ ± 0,03.
+
+Testés sans gain : LightGBM, XGBoost, SVR, réseaux tabulaires (RealMLP, TabICL), embeddings de texte, affiches (CLIP),
+graphes d'acteurs, inflation, saisons, suites, blends de modèles.

@@ -19,7 +19,8 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
-data/
+# data/ entier ignoré, posters compris
+**/data/*
 
 # IDE / OS
 .vscode/
@@ -34,3 +35,11 @@ practical*.ipynb
 .*
 !.gitignore
 !.gitattributes
+
+# Challenge : recherches (anciens modèles, tests, blends) gardées en local uniquement
+Challenge/model/
+catboost_info/
+# sorties : seules la soumission retenue et le cache de CV du notebook d'analyse sont versionnés
+Challenge/output/*
+!Challenge/output/output_22.txt
+!Challenge/output/cv_section7.npz

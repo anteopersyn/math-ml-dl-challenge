@@ -7,25 +7,30 @@ Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE,
 
 | Fichier | Rôle |
 |---|---|
+| **`Challenge/final_project.ipynb`** | **Notebook à rendre** : modèle final, prédictions du test, CV (en anglais, autonome) |
+| `Challenge/predictions.txt` | Prédictions produites par ce notebook (= output_22 à 0,00015 près en log10) |
+| `Challenge/final_project_analysis.ipynb` | Analyse complète (Martin) : tests sur les variables, forêts, aberrants, décomposition du gain |
 | `Challenge/exploration_data.ipynb` | Exploration des données (un graphique par variable) |
-| `Challenge/src/features.py` | Chargement des données et construction des variables |
-| `Challenge/src/model.py` | Modèle final : CV + entraînement complet + fichier de prédictions |
+| `Challenge/src/features.py`, `Challenge/src/model.py` | Même modèle en scripts (utilisés par le notebook d'analyse) |
 | `Challenge/output/output_22.txt` | Soumission retenue (site : **0.9301**) |
-| `Challenge/challenge.ipynb` | Notebook d'exemple fourni par le prof |
+| `Challenge/output/cv_section7.npz` | Cache de la CV de la section 7 du notebook d'analyse |
+| `Challenge/challenge.ipynb` | Notebook d'exemple fourni par le prof (consignes) |
 
-## Lancer
+## Lancer le notebook de rendu
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
-cd Challenge/src
-python model.py                 # CV (~0.6426) puis ../output/predictions.txt, ~20 min sur 8 cœurs
-python model.py --skip-cv       # prédictions seulement
+jupyter notebook Challenge/final_project.ipynb
 ```
 
-Les CSV sont lus dans `Challenge/data/` s'ils y sont, sinon téléchargés depuis le site du prof.
-Le script redonne la CV de output_22 (0.6426) et ses prédictions à 0,03 % près : output_22 était passé par un
+Pour un autre jeu de test : changer `TEST_FEATURES` (et, si on a les vrais revenus, `TEST_REVENUE` pour obtenir la MSLE)
+dans la première cellule de code, puis *Run All*. Les données d'entraînement sont téléchargées depuis le site du prof.
+Durée ~12 min sur 8 cœurs : ~2,5 min pour le modèle final, ~10 min pour la CV (désactivable avec `RUN_CV = False`).
+
+Les scripts de `src/` redonnent le même modèle (`cd Challenge/src && python model.py`, CV puis prédictions).
+Ils redonnent la CV de output_22 (0.6426) et ses prédictions à 0,03 % près : output_22 était passé par un
 script de blend qui l'a multiplié (en log) par un poids de 0,99998.
 
 ## Modèle

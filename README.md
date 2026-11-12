@@ -3,7 +3,7 @@
 Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE, M2) : prédire le revenu de
 500 films à partir de 2 000 films d'entraînement. Score = MSLE en log10.
 
-Équipe : Anteo PERSYN, Martin FOURNIER.
+Équipe **Back to the features** : Anteo PERSYN, Martin FOURNIER (M2 D3S).
 
 ## Rendu
 
@@ -27,8 +27,10 @@ Pour évaluer sur un autre jeu de test : dans la première cellule de code, mett
 dans `TEST_FEATURES` (et celui des vrais revenus dans `TEST_REVENUE` pour obtenir la MSLE), puis *Run All*.
 Les données d'entraînement sont téléchargées depuis le site du prof. Les prédictions sont écrites dans `predictions.txt`.
 
-Durée ~12 min sur 8 cœurs : ~2,5 min pour le modèle final, ~10 min pour la validation croisée
-(désactivable avec `RUN_CV = False`). Seule bibliothèque hors pile scientifique standard : `catboost`.
+Durée ~2,5 min sur 8 cœurs (entraînement du modèle final et prédiction). La validation croisée de la section 7
+ne sert qu'à documenter le choix du modèle (elle n'utilise que le train) : elle est désactivée par défaut et ses
+résultats sont écrits dans le notebook ; `RUN_CV = True` la relance (~10 min de plus).
+Seule bibliothèque hors pile scientifique standard : `catboost`.
 
 ## Modèle
 
@@ -64,7 +66,7 @@ Les encodages cible dépendent de la graine : la prédiction finale est moyenné
 
 ## Validation
 
-Validation croisée 5 folds × 3 répétitions sur le train (section 7 du notebook). Les écarts entre modèles sont testés
+Validation croisée 5 folds × 3 répétitions sur le train (section 7 du notebook, `RUN_CV = True` pour la relancer). Les écarts entre modèles sont testés
 avec le t-test corrigé de Nadeau–Bengio, qui tient compte du recouvrement des folds.
 
 | Modèle | MSLE (CV) |

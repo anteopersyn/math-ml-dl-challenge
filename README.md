@@ -9,7 +9,7 @@ Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE,
 
 | Fichier | Rôle |
 |---|---|
-| **`Challenge/Back_to_the_features_final_notebook.ipynb`** | **Notebook rendu** : modèle final, prédictions du test, validation croisée (autonome, en anglais) |
+| **`Challenge/Back_to_the_features_notebook.ipynb`** | **Notebook rendu** : modèle final, prédictions du test, validation croisée (autonome, en anglais) |
 | `Challenge/predictions.txt` | Prédictions du test produites par ce notebook |
 | `Challenge/final_project_analysis.ipynb` | Analyse détaillée : exploration, nettoyage, choix des variables et du modèle |
 | `Challenge/challenge.ipynb` | Consignes et notebook d'exemple du prof |
@@ -20,7 +20,7 @@ Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE,
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
-jupyter notebook Challenge/Back_to_the_features_final_notebook.ipynb
+jupyter notebook Challenge/Back_to_the_features_notebook.ipynb
 ```
 
 Pour évaluer sur un autre jeu de test : dans la première cellule de code, mettre le chemin ou l'URL des variables

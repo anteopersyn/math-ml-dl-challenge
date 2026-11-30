@@ -12,7 +12,9 @@ Challenge du cours **Mathematics of Machine and Deep Learning Algorithms** (TSE,
 | **`Challenge/Back_to_the_features_notebook.ipynb`** | **Notebook rendu** : modèle final, prédictions du test, validation croisée (autonome, en anglais) |
 | `Challenge/predictions.txt` | Prédictions du test produites par ce notebook |
 | `Challenge/final_project_analysis.ipynb` | Analyse détaillée : exploration, nettoyage, choix des variables et du modèle |
+| `Challenge/src/` | Code du modèle final en modules Python (`features.py`, `model.py`), utilisé par la section 7 de l'analyse |
 | `Challenge/challenge.ipynb` | Consignes et notebook d'exemple du prof |
+| `Back_to_the_features_slides.pdf` | Slides de la soutenance (en anglais) |
 
 ## Lancer le notebook
 
@@ -27,8 +29,7 @@ Pour évaluer sur un autre jeu de test : dans la première cellule de code, mett
 dans `TEST_FEATURES` (et celui des vrais revenus dans `TEST_REVENUE` pour obtenir la MSLE), puis *Run All*.
 Les données d'entraînement sont téléchargées depuis le site du prof. Les prédictions sont écrites dans `predictions.txt`.
 
-Durée ~2,5 min sur 8 cœurs (entraînement du modèle final et prédiction). La validation croisée de la section 7
-ne sert qu'à documenter le choix du modèle (elle n'utilise que le train) : elle est désactivée par défaut et ses
+La validation croisée de la section 7 ne sert qu'à documenter le choix du modèle (elle n'utilise que le train) : elle est désactivée par défaut et ses
 résultats sont écrits dans le notebook ; `RUN_CV = True` la relance (~10 min de plus).
 Seule bibliothèque hors pile scientifique standard : `catboost`.
 

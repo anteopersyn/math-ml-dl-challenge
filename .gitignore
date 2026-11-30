@@ -43,3 +43,13 @@ catboost_info/
 Challenge/output/*
 !Challenge/output/output_22.txt
 !Challenge/output/cv_section7.npz
+
+# Brouillons et supports gardés en local uniquement (repris dans final_project_analysis.ipynb / les slides PDF)
+Challenge/02_features_model.ipynb
+Challenge/data_exploration.ipynb
+Challenge/exploration_data.ipynb
+Challenge/predictions_rf.txt
+Challenge/predictions_mixture.txt
+Back_to_the_features_slides.pptx
+Oral_Script_Predicting_Movie_Revenue.docx
+*.zip

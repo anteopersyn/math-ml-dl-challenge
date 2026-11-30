@@ -6,3 +6,4 @@ catboost>=1.2
 statsmodels>=0.14
 matplotlib>=3.8
 jupyter
+certifi
